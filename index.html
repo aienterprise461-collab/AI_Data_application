@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI ENTERPRISE - Solar Worker Management Hub</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-blue: #0f4c81;
+            --dark-bg: #0b1e33;
+            --accent-yellow: #f4b41a;
+            --body-bg: #eef2f5;
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+            --success-green: #2a9d8f;
+            --danger-red: #e63946;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            color: var(--text-dark);
+            padding-bottom: 50px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Server Status Indicator Bar */
+        .server-status {
+            background-color: #1e293b;
+            color: #f97316;
+            font-size: 11px;
+            padding: 6px;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #f97316;
+        }
+
+        header {
+            background: linear-gradient(rgba(11, 30, 51, 0.85), rgba(11, 30, 51, 0.9)), 
+                        url('https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3') no-repeat center center;
+            background-size: cover;
+            color: white;
+            padding: 40px 30px;
+            border-radius: 12px;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .header-top h1 {
+            font-size: 54px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .header-top span {
+            color: var(--accent-yellow);
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            display: block;
+            margin-top: 2px;
+            margin-bottom: 25px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            font-size: 13px;
+        }
+
+        .info-box p { margin-bottom: 4px; color: #cbd5e1; }
+        .info-box strong { color: #fff; }
+        .gstin { background-color: var(--accent-yellow); color: #000; padding: 1px 5px; border-radius: 3px; font-weight: bold; }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-back { background-color: #64748b; color: white; text-transform: uppercase; font-size: 11px; margin-bottom: 10px;}
+        .btn-action { background-color: #0284c7; color: white; width: 100%; justify-content: center; padding: 10px; border-radius: 6px; text-transform: uppercase; font-size: 12px;}
+        .btn-excel { background-color: #22c55e; color: white; font-size: 11px; padding: 6px 12px; border-radius: 4px;}
+        .btn-backup { background-color: #a855f7; color: white; font-size: 11px; padding: 6px 12px; border-radius: 4px;}
+        .btn-load { background-color: #f97316; color: white; font-size: 11px; padding: 6px 12px; border-radius: 4px;}
+        .btn-primary { background-color: #0f4c81; color: white;}
+        .btn-edit { background-color: var(--accent-yellow); color: #000; padding: 6px 12px; border-radius: 4px; font-size: 12px;}
+        .btn-danger { background-color: var(--danger-red); color: white; padding: 6px 12px; border-radius: 4px;}
+        .btn-open { background-color: #0284c7; color: white; padding: 4px 12px; border-radius: 4px; font-size: 12px;}
+        .btn-select-site { background-color: #22c55e; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px;}
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .worker-form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label { font-size: 13px; font-weight: 600; color: #555; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+
+        .worker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .worker-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border-top: 4px solid var(--primary-blue);
+        }
+
+        .worker-card h3 { font-size: 16px; margin-bottom: 5px; text-transform: uppercase; color: #1e293b; }
+        .worker-card .role { font-size: 12px; color: #64748b; margin-bottom: 15px; font-weight: 600; }
+        .card-stat { font-size: 13px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .card-footer { margin-top: 15px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+
+        .status-badge { font-weight: bold; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+        .advance-badge { color: var(--success-green); background: #e8f5e9; }
+        .due-badge { color: var(--danger-red); background: #ffebee; }
+
+        .site-select-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+        .site-list-table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+        .site-list-table th, .site-list-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .worker-profile-bar {
+            background: #fff;
+            border-left: 5px solid #f97316;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .profile-left { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .profile-left h2 { font-size: 18px; color: #1e293b; text-transform: uppercase; }
+        .site-badge { background-color: #ffedd5; color: #ea580c; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; border: 1px solid #fed7aa; }
+        .balance-amount { font-size: 20px; font-weight: 800; }
+
+        .workspace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+        .panel-card { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .panel-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 16px; color: #1e293b; }
+        .input-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 15px; }
+        .input-group { display: flex; flex-direction: column; gap: 4px; }
+        .input-group label { font-size: 11px; font-weight: 600; color: #64748b; }
+        .input-group input, .input-group select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; background-color: #f8fafc; }
+
+        .data-table-container { margin-top: 15px; overflow-x: auto; max-height: 300px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        table th { background-color: #f1f5f9; color: #475569; padding: 10px; font-weight: 700; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; text-align: left;}
+        table td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+
+        .btn-delete-row { color: var(--danger-red); background: none; border: none; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .panel-footer-total { margin-top: 15px; padding-top: 12px; border-top: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+        .total-highlight { color: #0284c7; font-size: 16px; font-weight: 800; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 30, 51, 0.95);
+            z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.4);
+            width: 380px;
+            text-align: center;
+            border-top: 5px solid var(--primary-blue);
+        }
+        .modal-box h4 { margin-bottom: 15px; color: var(--dark-bg); font-size: 18px; font-weight: bold; }
+        .modal-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="server-status" id="srvIndicator"><i class="fa-solid fa-hard-drive"></i> SYSTEM RUNNING SECURELY MODE: 100% OFFLINE LOCALSTORAGE STORAGE</div>
+
+    <div class="modal-overlay" id="appLockModal" style="display: flex;">
+        <div class="modal-box">
+            <h2 style="color: var(--primary-blue); font-size: 32px; font-weight: 900; margin-bottom: 5px; letter-spacing: 1px;">AI ENTERPRISE</h2>
+            <p style="font-size: 12px; color:#64748b; margin-bottom: 25px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Solar Hub Secure Access</p>
+            <h4><i class="fa-solid fa-shield-halved" style="color: #f97316;"></i> Master Authorization</h4>
+            <br>
+            <input type="text" id="appUsername" placeholder="Enter System Username">
+            <input type="password" id="appPassword" placeholder="Enter System Password">
+            <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;" onclick="verifyMasterAppLogin()">UNLOCK SYSTEM DASHBOARD</button>
+        </div>
+    </div>
+
+    <div class="container" id="appMainWrapper" style="display: none;">
+        <header>
+            <div class="header-top">
+                <h1>AI ENTERPRISE</h1>
+                <span>SOLAR INSTALLATION WORK</span>
+            </div>
+            <div class="info-box">
+                <div>
+                    <p><strong>Proprietor:</strong> Prof-RABIUL SK</p>
+                    <p><strong>Contact No:</strong> +91 8918035391</p>
+                    <p><strong>Email:</strong> aienterprise461@gmail.com</p>
+                </div>
+                <div>
+                    <p><strong>Address:</strong> Vill-Jalalpur, PO-Dallutola,</p>
+                    <p style="padding-left: 52px;">PS-Manikchak, Dist-Malda, WB, 732202</p>
+                    <p><strong>GSTIN:</strong> <span class="gstin">19KFVP53313Q1Z6</span></p>
+                </div>
+            </div>
+        </header>
+
+        <div id="mainDashboard">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-users"></i> Worker Details (Worker List)</h2>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <button class="btn btn-excel" onclick="exportFullSystemCSV()"><i class="fa-solid fa-download"></i> Download Full Excel Report</button>
+                    <button class="btn btn-backup" onclick="saveDataBackupJSON()"><i class="fa-solid fa-file-export"></i> Save Local Backup.json</button>
+                    
+                    <button class="btn btn-load" onclick="document.getElementById('jsonFileInput').click()"><i class="fa-solid fa-file-import"></i> Load Data Backup</button>
+                    <input type="file" id="jsonFileInput" accept=".json" style="display: none;" onchange="loadDataFromBackupJSON(event)">
+                </div>
+            </div>
+
+            <div class="worker-form">
+                <div class="form-group">
+                    <label>Worker Full Name</label>
+                    <input type="text" id="workerNameInput" placeholder="Enter Worker Name...">
+                </div>
+                <div class="form-group">
+                    <label>Designation / Role</label>
+                    <select id="workerRoleInput">
+                        <option value="MATE TEAM LEADER">MATE TEAM LEADER</option>
+                        <option value="PRM/MATE TEAM">PRM/MATE TEAM</option>
+                        <option value="AC-DC TEAM">AC-DC TEAM</option>
+                        <option value="LABOUR">LABOUR</option>
+                        <option value="FITTER">FITTER</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Initial Project Site</label>
+                    <input type="text" id="workerSiteInput" value="TAMILNADU" placeholder="e.g. TAMILNADU">
+                </div>
+                <button class="btn btn-primary" style="padding: 11px 20px;" onclick="createNewWorker()"><i class="fa-solid fa-user-plus"></i> ADD WORKER FILE</button>
+            </div>
+
+            <div class="worker-grid" id="workerGridContainer"></div>
+        </div>
+
+        <div id="siteSelectionDashboard" style="display: none;">
+            <button class="btn btn-back" onclick="backToMainDashboard()"><i class="fa-solid fa-arrow-left"></i> Back to Worker List</button>
+            
+            <div class="site-select-card">
+                <h2 style="margin-bottom: 5px; color: var(--primary-blue);" id="siteWorkerName">Worker Name</h2>
+                <p style="font-size: 13px; color:#64748b; margin-bottom: 20px;">Please Select an active site, edit its name, or add a new site to manage transaction and work history.</p>
+                
+                <div class="worker-form" style="padding:0; box-shadow:none; margin-bottom:15px;">
+                    <div class="form-group">
+                        <label>Add New Project Site Location</label>
+                        <input type="text" id="newSiteNameInput" placeholder="e.g. ODISHA SITE / KERALA">
+                    </div>
+                    <button class="btn btn-primary" style="padding: 10px 20px;" onclick="addNewSiteToWorker()"><i class="fa-solid fa-circle-plus"></i> Add Site</button>
+                </div>
+
+                <table class="site-list-table">
+                    <thead>
+                        <tr style="background:#f1f5f9;">
+                            <th>Site Location Name</th>
+                            <th style="text-align: right;">Action Controls</th>
+                        </tr>
+                    </thead>
+                    <tbody id="siteListTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="detailsDashboard" style="display: none;">
+            <div class="nav-bar">
+                <button class="btn btn-back" onclick="backToSiteSelection()"><i class="fa-solid fa-arrow-left"></i> Back to Site Select</button>
+            </div>
+
+            <div class="worker-profile-bar">
+                <div class="profile-left">
+                    <span style="font-size: 11px; text-transform: uppercase; color: #f97316; font-weight: bold;">Worker Profile</span>
+                    <h2 id="displayWorkerName">Worker Name</h2>
+                    <button class="btn btn-edit" onclick="editWorkerProfileName()"><i class="fa-solid fa-pencil"></i> Edit</button>
+                    <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold; margin-left:10px;">Active Selected Site</span>
+                    <span class="site-badge" id="displaySite">TAMILNADU</span>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold;">Net Balance (This Site)</span>
+                    <div class="balance-amount" id="displayGrandTotal">₹0.00</div>
+                </div>
+            </div>
+
+            <div class="workspace-grid">
+                <div class="panel-card">
+                    <div class="panel-title">
+                        <span>💳 Transaction History (Left Side)</span>
+                        <button class="btn btn-excel" onclick="downloadTableExcel('transTable')">Download Excel</button>
+                    </div>
+                    <div class="input-form-grid">
+                        <div class="input-group">
+                            <label>Date</label>
+                            <input type="date" id="txDate">
+                        </div>
+                        <div class="input-group">
+                            <label>Transaction ID</label>
+                            <input type="text" id="txId" placeholder="e.g. TXN9876">
+                        </div>
+                        <div class="input-group">
+                            <label>Site Location</label>
+                            <input type="text" id="txSite" readonly>
+                        </div>
+                        <div class="input-group">
+                            <label>Amount (₹)</label>
+                            <input type="number" id="txAmount" value="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <button class="btn btn-action" onclick="addTransactionRecord()">Add Transaction</button>
+
+                    <div class="data-table-container">
+                        <table id="transTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Transaction ID</th>
+                                    <th>Site</th>
+                                    <th>Amount</th>
+                                    <th>Total Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="panel-footer-total">
+                        <span>Grand Total Paid:</span>
+                        <span class="total-highlight" id="lblTotalPaid">₹0.00</span>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-title">
+                        <span>🛠️ Work History (Right Side)</span>
+                        <button class="btn btn-excel" onclick="downloadTableExcel('workTable')">Download Excel</button>
+                    </div>
+                    <div class="input-form-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="input-group">
+                            <label>Site Location</label>
+                            <input type="text" id="wkSite" readonly>
+                        </div>
+                        <div class="input-group">
+                            <label>Date</label>
+                            <input type="date" id="wkDate">
+                        </div>
+                        <div class="input-group">
+                            <label>Work Description</label>
+                            <input type="text" id="wkDesc" placeholder="e.g. Structure Fix">
+                        </div>
+                        <div class="input-group">
+                            <label>Qty</label>
+                            <input type="number" id="wkQty" value="0" oninput="calculateWorkAmount()">
+                        </div>
+                        <div class="input-group">
+                            <label>Rate</label>
+                            <input type="number" id="wkRate" value="0" oninput="calculateWorkAmount()">
+                        </div>
+                        <div class="input-group">
+                            <label>Amount (₹)</label>
+                            <input type="number" id="wkAmount" value="0.00" readonly>
+                        </div>
+                    </div>
+                    <button class="btn btn-action" onclick="addWorkRecord()">Add Work History</button>
+
+                    <div class="data-table-container">
+                        <table id="workTable">
+                            <thead>
+                                <tr>
+                                    <th>Site</th>
+                                    <th>Date</th>
+                                    <th>Work</th>
+                                    <th>Qty</th>
+                                    <th>Rate</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="panel-footer-total">
+                        <span>Total Amount (Kajer Hisab):</span>
+                        <span class="total-highlight" id="lblTotalWork" style="color: var(--success-green);">₹0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SECURE_USER = "admin";
+        const SECURE_PASS = "1234";
+
+        let database = [];
+        let selectedWorkerId = null;
+        let selectedSiteName = null;
+
+        // Initialize and Load Offline Data from LocalStorage
+        function initOfflineDatabase() {
+            const localData = localStorage.getItem("ai_enterprise_offline_db");
+            if(localData) {
+                database = JSON.parse(localData).filter(item => item !== null);
+            } else {
+                // Empty initial structured setup
+                database = [];
+                saveDatabaseToLocal();
+            }
+            
+            // Auto layout initialization if verified earlier
+            if(document.getElementById('appMainWrapper').style.display === 'block') {
+                renderMainDashboard(false);
+            }
+        }
+
+        function verifyMasterAppLogin() {
+            const u = document.getElementById('appUsername').value;
+            const p = document.getElementById('appPassword').value;
+
+            if (u === SECURE_USER && p === SECURE_PASS) {
+                document.getElementById('appLockModal').style.display = 'none';
+                document.getElementById('appMainWrapper').style.display = 'block';
+                renderMainDashboard(false);
+            } else {
+                alert("ভুল Username অথবা Password! সঠিক তথ্য দিয়ে আনলক করুন।");
+            }
+        }
+
+        function saveDatabaseToLocal() {
+            localStorage.setItem("ai_enterprise_offline_db", JSON.stringify(database));
+        }
+
+        function setTodayDates() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('txDate').value = today;
+            document.getElementById('wkDate').value = today;
+        }
+
+        function renderMainDashboard(triggerSave = true) {
+            if(triggerSave) saveDatabaseToLocal();
+            
+            const container = document.getElementById('workerGridContainer');
+            container.innerHTML = '';
+
+            database.forEach(worker => {
+                if(!worker) return;
+                let totalPaid = worker.transactions ? worker.transactions.reduce((sum, t) => sum + parseFloat(t.amount), 0) : 0;
+                let totalWork = worker.workHistory ? worker.workHistory.reduce((sum, w) => sum + parseFloat(w.amount), 0) : 0;
+                let balance = totalPaid - totalWork;
+
+                const isAdvance = balance >= 0;
+                const badgeClass = isAdvance ? 'advance-badge' : 'due-badge';
+                const badgeText = isAdvance ? `Total Advance: ₹${balance.toFixed(2)}` : `Total Due: ₹${Math.abs(balance).toFixed(2)}`;
+
+                container.innerHTML += `
+                    <div class="worker-card">
+                        <h3>${worker.name}</h3>
+                        <div class="role">Role: ${worker.role}</div>
+                        <div class="card-stat"><span>All Site Work:</span> <strong>₹${totalWork.toFixed(2)}</strong></div>
+                        <div class="card-stat"><span>All Site Paid:</span> <strong>₹${totalPaid.toFixed(2)}</strong></div>
+                        <div class="card-footer">
+                            <span class="status-badge ${badgeClass}">${badgeText}</span>
+                            <div style="display:flex; gap:5px;">
+                                <button class="btn btn-open" onclick="openSiteSelectionPage(${worker.id})"><i class="fa-solid fa-folder-open"></i> Open</button>
+                                <button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteWorkerCard(${worker.id})"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openSiteSelectionPage(workerId) {
+            selectedWorkerId = workerId;
+            const worker = database.find(w => w && w.id === workerId);
+            
+            if (!worker.sites) {
+                worker.sites = [];
+                if(worker.site) worker.sites.push(worker.site);
+            }
+            if (worker.sites.length === 0) {
+                worker.sites.push("GENERAL");
+            }
+
+            document.getElementById('siteWorkerName').innerText = worker.name + ` (${worker.role})`;
+            
+            document.getElementById('mainDashboard').style.display = 'none';
+            document.getElementById('siteSelectionDashboard').style.display = 'block';
+            document.getElementById('detailsDashboard').style.display = 'none';
+
+            renderSiteListTable();
+        }
+
+        function renderSiteListTable() {
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+            const tbody = document.getElementById('siteListTableBody');
+            tbody.innerHTML = '';
+
+            if (worker && worker.sites) {
+                worker.sites.forEach(site => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="font-weight:600; color:#1e293b;">
+                                <i class="fa-solid fa-location-dot" style="color:#f97316;"></i> ${site}
+                            </td>
+                            <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                                <button class="btn btn-select-site" onclick="openWorkerProfileDetails('${site}')">
+                                    <i class="fa-solid fa-eye"></i> View Hisab
+                                </button>
+                                <button class="btn btn-edit" onclick="editSiteLocationName('${site}')">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit Name
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteSiteFromWorker('${site}')">
+                                    <i class="fa-solid fa-trash"></i> Delete Site
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function addNewSiteToWorker() {
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+            const newSiteName = document.getElementById('newSiteNameInput').value.trim().toUpperCase();
+
+            if(!newSiteName) return alert("Anurog kore Site er naam boshan!");
+            if(worker.sites.includes(newSiteName)) return alert("Ei site ti aager thekei add kora ache!");
+
+            worker.sites.push(newSiteName);
+            document.getElementById('newSiteNameInput').value = '';
+            renderSiteListTable();
+            saveDatabaseToLocal();
+        }
+
+        function editSiteLocationName(oldSiteName) {
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+            let newSiteName = prompt(`"${oldSiteName}" site er notun naam ki hobe?`, oldSiteName);
+            
+            if (newSiteName) {
+                newSiteName = newSiteName.trim().toUpperCase();
+                if (!newSiteName) return;
+                
+                if (worker.sites.includes(newSiteName) && newSiteName !== oldSiteName) {
+                    return alert("Ei naam er site aager thekei add kora ache!");
+                }
+
+                worker.sites = worker.sites.map(s => s === oldSiteName ? newSiteName : s);
+
+                if (worker.transactions) {
+                    worker.transactions.forEach(t => {
+                        if (t.site === oldSiteName) t.site = newSiteName;
+                    });
+                }
+
+                if (worker.workHistory) {
+                    worker.workHistory.forEach(w => {
+                        if (w.site === oldSiteName) w.site = newSiteName;
+                    });
+                }
+
+                renderSiteListTable();
+                saveDatabaseToLocal();
+            }
+        }
+
+        function deleteSiteFromWorker(siteName) {
+            if(confirm(`Apni ki sotti "${siteName}" site ti ebon er shob transaction/work history local storage theke muche felte chan?`)) {
+                const worker = database.find(w => w && w.id === selectedWorkerId);
+                
+                worker.sites = worker.sites.filter(s => s !== siteName);
+                
+                if(worker.transactions) {
+                    worker.transactions = worker.transactions.filter(t => t.site !== siteName);
+                }
+                
+                if(worker.workHistory) {
+                    worker.workHistory = worker.workHistory.filter(w => w.site !== siteName);
+                }
+
+                if(worker.sites.length === 0) {
+                    worker.sites.push("GENERAL");
+                }
+
+                renderSiteListTable();
+                saveDatabaseToLocal();
+            }
+        }
+
+        function openWorkerProfileDetails(siteName) {
+            selectedSiteName = siteName;
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+
+            document.getElementById('displayWorkerName').innerText = worker.name + ` (${worker.role})`;
+            document.getElementById('displaySite').innerText = selectedSiteName;
+            document.getElementById('txSite').value = selectedSiteName;
+            document.getElementById('wkSite').value = selectedSiteName;
+
+            document.getElementById('siteSelectionDashboard').style.display = 'none';
+            document.getElementById('detailsDashboard').style.display = 'block';
+
+            setTodayDates();
+            renderProfileTables();
+        }
+
+        function backToMainDashboard() {
+            document.getElementById('siteSelectionDashboard').style.display = 'none';
+            document.getElementById('mainDashboard').style.display = 'block';
+            renderMainDashboard(false);
+        }
+
+        function backToSiteSelection() {
+            document.getElementById('detailsDashboard').style.display = 'none';
+            document.getElementById('siteSelectionDashboard').style.display = 'block';
+            renderSiteListTable();
+        }
+
+        function createNewWorker() {
+            const name = document.getElementById('workerNameInput').value;
+            const role = document.getElementById('workerRoleInput').value;
+            const initialSite = document.getElementById('workerSiteInput').value || "TAMILNADU";
+
+            if(!name.trim()) return alert("Anurog kore worker er naam boshan!");
+
+            database.push({
+                id: Date.now(),
+                name: name.toUpperCase(),
+                role: role,
+                sites: [initialSite.toUpperCase()],
+                transactions: [],
+                workHistory: []
+            });
+
+            document.getElementById('workerNameInput').value = '';
+            renderMainDashboard(true);
+        }
+
+        function deleteWorkerCard(id) {
+            if(confirm("Apni ki sotti ei worker profile delete korte chan? Local storage theke permanetly muche zabe.")) {
+                database = database.filter(w => w && w.id !== id);
+                saveDatabaseToLocal();
+                renderMainDashboard(false);
+            }
+        }
+
+        function editWorkerProfileName() {
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+            let n = prompt("Edit Worker Profile Details Name:", worker.name);
+            if(n) {
+                worker.name = n.toUpperCase();
+                document.getElementById('displayWorkerName').innerText = worker.name + ` (${worker.role})`;
+                saveDatabaseToLocal();
+            }
+        }
+
+        function calculateWorkAmount() {
+            let q = parseFloat(document.getElementById('wkQty').value) || 0;
+            let r = parseFloat(document.getElementById('wkRate').value) || 0;
+            document.getElementById('wkAmount').value = (q * r).toFixed(2);
+        }
+
+        function addTransactionRecord() {
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+            const date = document.getElementById('txDate').value;
+            const txId = document.getElementById('txId').value || "N/A";
+            const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+
+            if(amount <= 0) return alert("Sothik amount boshan");
+            if(!worker.transactions) worker.transactions = [];
+
+            worker.transactions.push({ date, txId, site: selectedSiteName, amount });
+            renderProfileTables();
+            saveDatabaseToLocal();
+
+            document.getElementById('txId').value = '';
+            document.getElementById('txAmount').value = '0.00';
+        }
+
+        function addWorkRecord() {
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+            const date = document.getElementById('wkDate').value;
+            const work = document.getElementById('wkDesc').value || "Solar Installation Task";
+            const qty = parseFloat(document.getElementById('wkQty').value) || 0;
+            const rate = parseFloat(document.getElementById('wkRate').value) || 0;
+            const amount = qty * rate;
+
+            if(amount <= 0) return alert("Qty o Rate confirm korun");
+            if(!worker.workHistory) worker.workHistory = [];
+
+            worker.workHistory.push({ site: selectedSiteName, date, work, qty, rate, amount });
+            renderProfileTables();
+            saveDatabaseToLocal();
+
+            document.getElementById('wkDesc').value = '';
+            document.getElementById('wkQty').value = '0';
+            document.getElementById('wkRate').value = '0';
+            document.getElementById('wkAmount').value = '0.00';
+        }
+
+        function removeRowItem(type, index) {
+            if(confirm("Apni ki sotti eiti muche felte chan?")) {
+                const worker = database.find(w => w && w.id === selectedWorkerId);
+                let targetIndex = -1;
+                let count = 0;
+                
+                if(type === 'tx' && worker.transactions) {
+                    for(let i=0; i<worker.transactions.length; i++) {
+                        if(worker.transactions[i].site === selectedSiteName) {
+                            if(count === index) { targetIndex = i; break; }
+                            count++;
+                        }
+                    }
+                    if(targetIndex !== -1) worker.transactions.splice(targetIndex, 1);
+                }
+                
+                if(type === 'wk' && worker.workHistory) {
+                    for(let i=0; i<worker.workHistory.length; i++) {
+                        if(worker.workHistory[i].site === selectedSiteName) {
+                            if(count === index) { targetIndex = i; break; }
+                            count++;
+                        }
+                    }
+                    if(targetIndex !== -1) worker.workHistory.splice(targetIndex, 1);
+                }
+                renderProfileTables();
+                saveDatabaseToLocal();
+            }
+        }
+
+        function renderProfileTables() {
+            const worker = database.find(w => w && w.id === selectedWorkerId);
+            if(!worker) return;
+
+            const txTbody = document.getElementById('transTableBody');
+            txTbody.innerHTML = '';
+            let runPaid = 0;
+            let displayIndexTx = 0;
+            
+            if(worker.transactions) {
+                worker.transactions.forEach((t) => {
+                    if(t.site === selectedSiteName) {
+                        runPaid += parseFloat(t.amount);
+                        txTbody.innerHTML += `
+                            <tr>
+                                <td>${t.date}</td><td>${t.txId}</td><td>${t.site}</td><td>₹${parseFloat(t.amount).toFixed(2)}</td><td><strong>₹${runPaid.toFixed(2)}</strong></td>
+                                <td><button class="btn-delete-row" onclick="removeRowItem('tx', ${displayIndexTx})">&times;</button></td>
+                            </tr>
+                        `;
+                        displayIndexTx++;
+                    }
+                });
+            }
+
+            const wkTbody = document.getElementById('workTableBody');
+            wkTbody.innerHTML = '';
+            let totalWork = 0;
+            let displayIndexWk = 0;
+            
+            if(worker.workHistory) {
+                worker.workHistory.forEach((w) => {
+                    if(w.site === selectedSiteName) {
+                        totalWork += parseFloat(w.amount);
+                        wkTbody.innerHTML += `
+                            <tr>
+                                <td>${w.site}</td><td>${w.date}</td><td>${w.work}</td><td>${w.qty}</td><td>₹${parseFloat(w.rate).toFixed(2)}</td><td>₹${parseFloat(w.amount).toFixed(2)}</td>
+                                <td><button class="btn-delete-row" onclick="removeRowItem('wk', ${displayIndexWk})">&times;</button></td>
+                            </tr>
+                        `;
+                        displayIndexWk++;
+                    }
+                });
+            }
+
+            document.getElementById('lblTotalPaid').innerText = `Total Paid (This Site): ₹${runPaid.toFixed(2)}`;
+            document.getElementById('lblTotalWork').innerText = `₹${totalWork.toFixed(2)}`;
+
+            let grand = runPaid - totalWork;
+            const grandLabel = document.getElementById('displayGrandTotal');
+            if(grand >= 0) {
+                grandLabel.innerText = `₹${grand.toFixed(2)} (Advance Given)`;
+                grandLabel.style.color = "var(--success-green)";
+            } else {
+                grandLabel.innerText = `₹${Math.abs(grand).toFixed(2)} (Due / Pabe)`;
+                grandLabel.style.color = "var(--danger-red)";
+            }
+        }
+
+        function downloadTableExcel(id) {
+            let html = document.getElementById(id).outerHTML;
+            window.open('data:application/vnd.ms-excel,' + encodeURIComponent(html));
+        }
+
+        // CSV Export Data Hub
+        function exportFullSystemCSV() {
+            let csv = "data:text/csv;charset=utf-8,Worker Name,Designation,Total Work (All Sites),Total Paid (All Sites),Balance Status\n";
+            database.forEach(w => {
+                if(!w) return;
+                let tp = w.transactions ? w.transactions.reduce((s, t) => s + parseFloat(t.amount), 0) : 0;
+                let tw = w.workHistory ? w.workHistory.reduce((s, wk) => s + parseFloat(wk.amount), 0) : 0;
+                let bal = tp - tw;
+                let status = bal >= 0 ? `Advance: ${bal}` : `Due: ${Math.abs(bal)}`;
+                csv += `"${w.name}","${w.role}",${tw},${tp},"${status}"\n`;
+            });
+            let uri = encodeURI(csv);
+            let link = document.createElement("a");
+            link.setAttribute("href", uri);
+            link.setAttribute("download", "AI_Enterprise_Offline_Report.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Backup Save
+        function saveDataBackupJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(database, null, 4));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "ai_enterprise_local_offline_backup.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.removeChild(downloadAnchor);
+        }
+
+        // Load Offline JSON Data File
+        function loadDataFromBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsedData = JSON.parse(e.target.result);
+                    if (Array.isArray(parsedData)) {
+                        if (confirm("Apni ki sotti local backup file theke data load korte chan? Eti active table replace kore update korbe.")) {
+                            database = parsedData.filter(item => item !== null);
+                            saveDatabaseToLocal();
+                            renderMainDashboard(false);
+                            alert("Backup data successfully local storage-e load kora hoyeche!");
+                        }
+                    } else {
+                        alert("Bhul file format! Anurog kore ekti sothik backup JSON file select korun.");
+                    }
+                } catch (err) {
+                    alert("JSON File-ti read korte somossa hoyeche: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Execute Trigger on page launch
+        window.onload = initOfflineDatabase;
+    </script>
+</body>
+</html>
